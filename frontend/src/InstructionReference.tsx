@@ -1,4 +1,4 @@
-const instructions = [
+export const instructions = [
   [
     "ADD",
     "0001",
@@ -75,7 +75,7 @@ const instructions = [
     "TRAP x25",
   ],
 ] as const;
-const traps = [
+export const traps = [
   ["x20", "GETC", "Read one character without echo"],
   ["x21", "OUT", "Print character in R0"],
   ["x22", "PUTS", "Print zero-terminated string"],
@@ -83,7 +83,10 @@ const traps = [
   ["x24", "PUTSP", "Print packed-character string"],
   ["x25", "HALT", "Stop execution"],
 ];
-export default function InstructionReference() {
+export default function InstructionReference({
+  query = "",
+  extraOnly = false,
+}: { query?: string; extraOnly?: boolean } = {}) {
   return (
     <section className="dbg-isa">
       <h3>LC-3 instruction set</h3>
@@ -92,35 +95,38 @@ export default function InstructionReference() {
         instruction.
       </p>
       <div className="isa-list">
-        {instructions.map(([name, opcode, desc, example]) => (
-          <article className="isa-item" key={name}>
-            <div className="isa-item-top">
-              <strong>{name}</strong>
-              <code>{opcode}</code>
-            </div>
-            <p>{desc}</p>
-            <code className="isa-example">{example}</code>
-          </article>
-        ))}
+        {instructions
+          .filter(
+            (a) =>
+              (!extraOnly || a[0] === "RTI") &&
+              a.join(" ").toLowerCase().includes(query.toLowerCase()),
+          )
+          .map(([name, opcode, desc, example]) => (
+            <article className="isa-item" key={name}>
+              <div className="isa-item-top">
+                <strong>{name}</strong>
+                <code>{opcode}</code>
+              </div>
+              <p>{desc}</p>
+              <code className="isa-example">{example}</code>
+            </article>
+          ))}
       </div>
       <h3>TRAP service routines</h3>
       <div className="isa-list">
-        {traps.map(([vector, name, desc]) => (
-          <article className="isa-item" key={vector}>
-            <div className="isa-item-top">
-              <strong>{name}</strong>
-              <code>{vector}</code>
-            </div>
-            <p>{desc}</p>
-          </article>
-        ))}
-      </div>
-      <div className="isa-coming">
-        <strong>Instruction execution flowchart — TBD</strong>
-        <p>
-          To be adapted from the ECE 220 lecture flowchart once the course
-          reference is provided.
-        </p>
+        {traps
+          .filter((a) =>
+            a.join(" ").toLowerCase().includes(query.toLowerCase()),
+          )
+          .map(([vector, name, desc]) => (
+            <article className="isa-item" key={vector}>
+              <div className="isa-item-top">
+                <strong>{name}</strong>
+                <code>{vector}</code>
+              </div>
+              <p>{desc}</p>
+            </article>
+          ))}
       </div>
     </section>
   );

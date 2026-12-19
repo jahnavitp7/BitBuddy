@@ -1,0 +1,243 @@
+.ob-shell {
+  --ob-bg: #f7f7f2;
+  --ob-side: #d6d3c5;
+  --ob-ink: #263c34;
+  --ob-field: #fff;
+  min-height: 100vh;
+  background: var(--ob-bg);
+  color: var(--ob-ink);
+  font-family: Poppins, system-ui, sans-serif;
+}
+.ob-shell.ob-dark {
+  --ob-bg: #202923;
+  --ob-side: #303c35;
+  --ob-ink: #f7f7f2;
+  --ob-field: #29352e;
+}
+.ob-shell header {
+  background: #263c34;
+  color: #f7f7f2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 28px;
+}
+.ob-shell header span {
+  margin-left: auto;
+}
+.ob-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 28%) 1fr;
+  min-height: calc(100vh - 72px);
+}
+.ob-layout aside {
+  background: var(--ob-side);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: stretch;
+}
+.ob-layout aside svg {
+  align-self: center;
+}
+.ob-layout aside h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.ob-shell button {
+  background: var(--ob-side);
+  color: var(--ob-ink);
+  border: 1px solid #9caf9f;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+.ob-shell header button {
+  background: transparent;
+  color: white;
+}
+.ob-layout aside button {
+  text-align: left;
+  border: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.ob-layout aside button.active {
+  background: #c8e3d7;
+  color: #263c34;
+}
+.ob-layout aside b {
+  border-radius: 50%;
+  background: #547d68;
+  color: white;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+.ob-layout aside .ob-exit {
+  margin-top: auto;
+}
+.ob-shell button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ob-content {
+  width: min(100%, 780px);
+  box-sizing: border-box;
+  margin: auto;
+  padding: 40px 48px;
+}
+.ob-content h1 {
+  font-size: 30px;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.ob-content form,
+.ob-reset {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ob-content label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+.ob-shell input:not([type="range"]),
+.ob-shell select {
+  background: var(--ob-field);
+  color: var(--ob-ink);
+  border: 1px solid #a9b9ae;
+  border-radius: 9px;
+  padding: 11px;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.ob-shell input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    #d6d3c5,
+    #b9c8b8,
+    #9cb8a3,
+    #7da48d,
+    #547d68
+  );
+  padding: 0;
+  accent-color: #547d68;
+}
+.ob-shell input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #547d68;
+  border-radius: 50%;
+  background: #f7f7f2;
+}
+.ob-shell progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #547d68;
+}
+.ob-progress,
+.ob-pair,
+.ob-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.ob-pair label {
+  flex: 1;
+}
+.ob-shell .ob-primary,
+.ob-shell button[aria-pressed="true"] {
+  background: #547d68;
+  color: white;
+  border-color: #547d68;
+}
+.ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ob-shell fieldset {
+  border: 0;
+  padding: 0;
+}
+.ob-concept {
+  background: var(--ob-side);
+  padding: 28px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  text-align: center;
+}
+.ob-nav {
+  border-top: 1px solid #a9b9ae;
+  padding-top: 20px;
+}
+.ob-rules {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.ob-meter {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0;
+}
+.ob-meter span {
+  height: 5px;
+  flex: 1;
+  border-radius: 4px;
+}
+.ob-reset {
+  max-width: 500px;
+}
+.ob-content form {
+  animation: ob-slide 0.2s ease-out;
+}
+@keyframes ob-slide {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-content form {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  .ob-layout {
+    grid-template-columns: 1fr;
+  }
+  .ob-layout aside {
+    padding: 16px;
+  }
+  .ob-layout aside svg,
+  .ob-layout aside h2 {
+    display: none;
+  }
+  .ob-content {
+    padding: 24px;
+  }
+  .ob-layout aside button {
+    padding: 6px;
+  }
+}

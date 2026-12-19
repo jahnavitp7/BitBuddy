@@ -22,3 +22,17 @@ dist/
 # Editors
 .vscode/
 .idea/
+
+*.sqlite3
+*.sqlite3-*
+
+# Local student enrollment data
+backend/permitted_students.csv
+
+# Development backups
+*.backup
+*.buddy-backup
+__MACOSX/
+
+# Course materials pending redistribution permission
+frontend/public/lectures/

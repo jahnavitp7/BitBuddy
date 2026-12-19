@@ -8,8 +8,18 @@ import FancySelect from "./FancySelect";
 import InstructionReference from "./InstructionReference";
 
 const tabs = ["ASCII", "Memory layout", "Instruction set"] as const;
-export default function SimulatorWorkspace() {
-  const [source, setSource] = useState(examples[0].source),
+export default function SimulatorWorkspace({
+  initialSource,
+  onSave,
+  onTrace,
+  toolbar,
+}: {
+  toolbar?: React.ReactNode;
+  initialSource?: string;
+  onSave?: (source: string) => void;
+  onTrace?: (word: number) => void;
+} = {}) {
+  const [source, setSource] = useState(initialSource || examples[0].source),
     [editor, setEditor] = useState(false),
     [state, setState] = useState<State | null>(null),
     [assembled, setAssembled] = useState(false),
@@ -35,6 +45,10 @@ export default function SimulatorWorkspace() {
       value: string;
     } | null>(null),
     [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (trace && typeof trace.instruction === "number")
+      onTrace?.(trace.instruction);
+  }, [trace]);
   const stop = useRef(false),
     memoryRef = useRef<HTMLDivElement>(null);
   const formatWord = (n: number) =>
@@ -188,15 +202,7 @@ export default function SimulatorWorkspace() {
           <h1>LC-3 Simulator</h1>
         </div>
         <div className="debugger-title-actions">
-          <button
-            className="dbg-button"
-            onClick={() => {
-              setRefsOpen((x) => !x);
-              setExplain(false);
-            }}
-          >
-            ▤ References
-          </button>
+          {toolbar}
           <button
             className="dbg-button primary"
             onClick={() => setEditor(true)}
@@ -506,7 +512,6 @@ export default function SimulatorWorkspace() {
           · {state?.steps || 0} instructions executed · {breakpoints.length}{" "}
           breakpoints
         </span>
-        <button onClick={() => setEditor(true)}>Open assembly editor →</button>
       </div>
       {editor && (
         <div
@@ -553,17 +558,55 @@ export default function SimulatorWorkspace() {
                 />
               </label>
             </div>
-            <textarea
-              className="dbg-editor"
-              spellCheck={false}
-              aria-label="LC-3 source"
-              value={source}
-              onChange={(e) => {
-                setSource(e.target.value);
-                setAssembled(false);
-              }}
-            />
+            <div className="lc-code-editor">
+              <pre aria-hidden="true">
+                {source.split("\n").map((line, i) => (
+                  <div key={i}>
+                    <span className="lc-line-number">{i + 1}</span>
+                    {line
+                      .split(
+                        /(;.*$|"[^"\n]*"|\b(?:ADD|AND|NOT|BR[nzp]*|JMP|RET|JSRR?|LDI?|LDR|LEA|STI?|STR|TRAP|RTI|HALT|PUTS|GETC|OUT|IN|PUTSP)\b|\.[A-Z]+|\bR[0-7]\b)/gi,
+                      )
+                      .map((t, j) => (
+                        <span
+                          key={j}
+                          className={
+                            j % 2
+                              ? t.startsWith(";")
+                                ? "lc-comment"
+                                : "lc-token"
+                              : ""
+                          }
+                        >
+                          {t}
+                        </span>
+                      ))}
+                  </div>
+                ))}
+              </pre>
+              <textarea
+                className="dbg-editor"
+                spellCheck={false}
+                aria-label="LC-3 source"
+                value={source}
+                wrap="off"
+                onScroll={(e) => {
+                  const pre = e.currentTarget.previousElementSibling!;
+                  pre.scrollTop = e.currentTarget.scrollTop;
+                  pre.scrollLeft = e.currentTarget.scrollLeft;
+                }}
+                onChange={(e) => {
+                  setSource(e.target.value);
+                  setAssembled(false);
+                }}
+              />
+            </div>
             <div className="dbg-drawer-actions">
+              {onSave && (
+                <button className="dbg-button" onClick={() => onSave(source)}>
+                  Save to account
+                </button>
+              )}
               <button
                 disabled={busy}
                 className="dbg-button primary"

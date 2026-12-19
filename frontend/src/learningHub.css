@@ -1,0 +1,158 @@
+.lh {
+  max-width: 1250px;
+  margin: auto;
+  color: inherit;
+}
+.lh h1 {
+  margin: 0 0 20px;
+}
+.lh-panel,
+.lh-stats > div,
+.lh-recommend {
+  border: 1px solid #a4b6a655;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 14px 0;
+  background: var(--bb-panel, #ffffff08);
+}
+.lh-stats,
+.lh-grid,
+.lh-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.lh-stats > div {
+  font-size: 26px;
+  font-weight: 700;
+}
+.lh small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.lh-recommend {
+  background: #507b6818;
+}
+.lh-grid button {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  padding: 18px;
+  min-height: 115px;
+}
+.lh summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.lh progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #507b68;
+}
+.lh-tabs {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  margin: 12px 0;
+}
+.lh .lh-primary {
+  background: #507b68;
+  color: white;
+}
+.lh-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.lh .lh-card {
+  width: 100%;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px;
+  margin: 15px 0;
+  border: 1px solid #507b6880;
+  border-radius: 16px;
+}
+.lh-card strong {
+  font-size: 24px;
+}
+.lh-form textarea,
+.lh textarea {
+  width: 100%;
+  display: block;
+  margin: 8px 0;
+}
+.lh-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 10px 0;
+}
+.lh-option input {
+  width: auto;
+}
+.lh-pdf {
+  width: 100%;
+  height: 75vh;
+  border: 0;
+  margin-top: 15px;
+}
+.lh select {
+  margin-top: 12px;
+}
+.lh button {
+  cursor: pointer;
+}
+.lh button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+@media (max-width: 750px) {
+  .lh-grid,
+  .lh-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lh .lh-question {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 18px 0;
+}
+.lh .lh-choices {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+.lh .lh-choices .lh-option {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: left;
+  padding: 14px 16px;
+  border: 1px solid #a4b6a688;
+  border-radius: 10px;
+  margin: 0;
+  cursor: pointer;
+}
+.lh .lh-choices .lh-option input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  accent-color: #507b68;
+}
+.lh .lh-choices .lh-option span {
+  flex: 1;
+}
+.lh .lh-choices .lh-selected {
+  background: #507b6818;
+  border-color: #507b68;
+}

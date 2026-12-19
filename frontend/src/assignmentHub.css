@@ -1,0 +1,92 @@
+.ah {
+  max-width: 1100px;
+  margin: auto;
+}
+.ah-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.ah-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding: 22px;
+  border: 1px solid #507b68;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+}
+.ah-grid button:hover {
+  background: #507b6820;
+}
+.ah-grid strong {
+  font-size: 19px;
+}
+.ah-grid small,
+.ah-note {
+  opacity: 0.75;
+}
+.ah-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+.ah button {
+  cursor: pointer;
+  padding: 10px 15px;
+  border: 1px solid #507b68;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+}
+.ah button.active,
+.ah button:hover:not(:disabled) {
+  background: #507b68;
+  color: white;
+}
+.ah button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ah-panel {
+  border: 1px solid #507b6870;
+  border-radius: 14px;
+  padding: 24px;
+}
+.ah-panel input,
+.ah-panel textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #507b68;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+.ah-trace {
+  min-height: 90px;
+  max-height: 340px;
+  overflow: auto;
+  margin: 15px 0;
+  padding: 15px;
+  background: #507b6818;
+  border-radius: 10px;
+  font-family: monospace;
+}
+.ah-trace div {
+  padding: 8px;
+  border-bottom: 1px solid #507b6830;
+}
+.ah-panel button {
+  margin-right: 8px;
+}
+.ah a {
+  color: #507b68;
+}

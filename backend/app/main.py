@@ -1,11 +1,14 @@
 import asyncio
+from contextvars import ContextVar
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .lc3.assembler import AssemblyError, assemble
 from .lc3.cpu import CPU
+from .platform import router, user
 
 app = FastAPI(title="BitBuddy LC-3 API")
 app.add_middleware(
@@ -15,10 +18,39 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-cpu = (
-    CPU()
-)  # Single shared demo session; replace with per-user sessions before deployment.
-pause_requested = False
+from . import exam_ai
+
+app.include_router(router)
+_sessions = {}
+_current = ContextVar("cpu")
+
+
+class CPUProxy:
+    def __getattr__(self, name):
+        return getattr(_current.get()["cpu"], name)
+
+    def __setattr__(self, name, value):
+        setattr(_current.get()["cpu"], name, value)
+
+
+cpu = CPUProxy()
+
+
+@app.middleware("http")
+async def isolate(request: Request, call_next):
+    if request.url.path.startswith("/api/") and not request.url.path.startswith(
+        "/api/platform/"
+    ):
+        try:
+            uid = user(request)["id"]
+        except HTTPException as e:
+            return JSONResponse({"detail": e.detail}, status_code=e.status_code)
+        ctx = _current.set(_sessions.setdefault(uid, {"cpu": CPU(), "pause": False}))
+        try:
+            return await call_next(request)
+        finally:
+            _current.reset(ctx)
+    return await call_next(request)
 
 
 class Source(BaseModel):
@@ -89,14 +121,13 @@ def step():
 
 @app.post("/api/run")
 async def run(options: RunOptions):
-    global pause_requested
-    pause_requested = False
+    _current.get()["pause"] = False
     traces = []
     reason = "limit"
     for index in range(options.max_steps):
         if index % 50 == 0:
             await asyncio.sleep(0.001)
-        if pause_requested:
+        if _current.get()["pause"]:
             reason = "paused"
             break
         if cpu.halted:
@@ -125,8 +156,7 @@ async def run(options: RunOptions):
 
 @app.post("/api/pause")
 def pause():
-    global pause_requested
-    pause_requested = True
+    _current.get()["pause"] = True
     return {"paused": True}
 
 

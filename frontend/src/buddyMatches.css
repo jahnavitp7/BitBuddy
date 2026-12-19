@@ -1,0 +1,45 @@
+.bw .bw-match-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bw-match-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.bw-match-card {
+  border: 1px solid var(--dash-line, #d6d3c5);
+  border-radius: 16px;
+  padding: 22px;
+  display: grid;
+  gap: 12px;
+}
+.bw-match-card progress {
+  width: 100%;
+  accent-color: #507b68;
+}
+.bw-match-card p,
+.bw-match-card h3 {
+  margin: 0;
+}
+.bw-email {
+  background: #507b68;
+  color: white !important;
+  padding: 10px 18px;
+  border-radius: 9px;
+  text-align: center;
+  text-decoration: none;
+}
+.bw-time {
+  padding: 10px;
+  border: 1px solid var(--dash-line, #d6d3c5);
+  border-radius: 8px;
+}
+.bw-consent {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.bw .bw-consent input {
+  width: auto;
+  accent-color: #507b68;
+}
