@@ -19,32 +19,32 @@ const nav = [
   ["talk", "BuddyTalk", "◇"],
 ];
 export default function App() {
-  const [me, U] = useState<any>(null),
-    [loading, L] = useState(true),
-    [entries, R] = useState<Entry[]>([]),
-    [page, P] = useState("home"),
-    [side, S] = useState(true),
-    [source, C] = useState<string | undefined>(),
-    [word, W] = useState(0x1021),
-    [version, V] = useState(0),
-    [error, E] = useState(""),
-    [admin, A] = useState<any[]>([]),
-    [dark, D] = useState(localStorage.getItem("bb-dark") === "true"),
-    [menu, M] = useState(false),
-    [editing, Edit] = useState(false);
+  const [me, setUser] = useState<any>(null),
+    [loading, setLoading] = useState(true),
+    [entries, setEntries] = useState<Entry[]>([]),
+    [page, setPage] = useState("home"),
+    [side, setSidebarOpen] = useState(true),
+    [source, setSource] = useState<string | undefined>(),
+    [word, setWord] = useState(0x1021),
+    [version, setVersion] = useState(0),
+    [error, setError] = useState(""),
+    [admin, setAdmin] = useState<any[]>([]),
+    [dark, setDark] = useState(localStorage.getItem("bb-dark") === "true"),
+    [menu, setMenu] = useState(false),
+    [editing, setEditing] = useState(false);
   async function refresh() {
-    R(await api("records"));
+    setEntries(await api("records"));
   }
   async function load() {
     try {
-      D(localStorage.getItem("bb-dark") === "true");
+      setDark(localStorage.getItem("bb-dark") === "true");
       const u = await api("me");
       if (!u.must_change) await refresh();
-      U(u);
+      setUser(u);
     } catch {
-      U(null);
+      setUser(null);
     } finally {
-      L(false);
+      setLoading(false);
     }
   }
   useEffect(() => {
@@ -55,13 +55,13 @@ export default function App() {
     await refresh();
   }
   function go(p: string) {
-    P(p);
+    setPage(p);
     if (p !== "home")
-      void save("activity", p, { page: p }).catch((e) => E(String(e)));
+      void save("activity", p, { page: p }).catch((e) => setError(String(e)));
   }
   function launch(s: string) {
-    C(s);
-    V((v) => v + 1);
+    setSource(s);
+    setVersion((v) => v + 1);
     go("lc3");
   }
   const profile = entries.find((r) => r.kind === "profile" && r.key === "main");
@@ -69,9 +69,9 @@ export default function App() {
   if (!me) return <Account done={() => void load()} />;
   const logout = async () => {
     await api("logout", {});
-    U(null);
-    R([]);
-    P("home");
+    setUser(null);
+    setEntries([]);
+    setPage("home");
   };
   if (me.must_change)
     return <ResetPassword done={() => void load()} logout={logout} />;
@@ -80,8 +80,8 @@ export default function App() {
       <Onboard
         save={save}
         done={() => {
-          D(localStorage.getItem("bb-dark") === "true");
-          P("home");
+          setDark(localStorage.getItem("bb-dark") === "true");
+          setPage("home");
         }}
         logout={logout}
       />
@@ -91,12 +91,12 @@ export default function App() {
       <Onboard
         save={save}
         done={() => {
-          Edit(false);
-          D(localStorage.getItem("bb-dark") === "true");
-          P("home");
+          setEditing(false);
+          setDark(localStorage.getItem("bb-dark") === "true");
+          setPage("home");
         }}
         logout={async () => {
-          Edit(false);
+          setEditing(false);
           await logout();
         }}
         initial={profile?.value}
@@ -120,7 +120,7 @@ export default function App() {
         <button
           aria-label="Toggle sidebar"
           aria-expanded={side}
-          onClick={() => S(!side)}
+          onClick={() => setSidebarOpen(!side)}
         >
           ☰
         </button>
@@ -132,14 +132,14 @@ export default function App() {
         <button
           aria-label="Toggle dark mode"
           onClick={() => {
-            D(!dark);
+            setDark(!dark);
             localStorage.setItem("bb-dark", String(!dark));
           }}
         >
           {dark ? "☀" : "☾"}
         </button>
         <div className="dash-profile">
-          <button aria-expanded={menu} onClick={() => M(!menu)}>
+          <button aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <span className="dash-avatar">
               {name?.[0]?.toUpperCase() || "?"}
             </span>{" "}
@@ -149,15 +149,15 @@ export default function App() {
             <div className="dash-menu">
               <button
                 onClick={() => {
-                  M(false);
-                  P("settings");
+                  setMenu(false);
+                  setPage("settings");
                 }}
               >
                 Settings
               </button>
               <button
                 onClick={() => {
-                  M(false);
+                  setMenu(false);
                   void logout();
                 }}
               >
@@ -185,8 +185,8 @@ export default function App() {
             <button
               title="Instructor view"
               onClick={async () => {
-                A(await api("admin"));
-                P("admin");
+                setAdmin(await api("admin"));
+                setPage("admin");
               }}
             >
               {side ? "Instructor view" : "⚙"}
@@ -227,14 +227,14 @@ export default function App() {
               <p>{name}</p>
               <button
                 onClick={() => {
-                  D(!dark);
+                  setDark(!dark);
                   localStorage.setItem("bb-dark", String(!dark));
                 }}
               >
                 Switch to {dark ? "light" : "dark"} mode
               </button>
               {me.role !== "admin" && (
-                <button onClick={() => Edit(true)}>
+                <button onClick={() => setEditing(true)}>
                   Edit learning profile
                 </button>
               )}
@@ -246,7 +246,7 @@ export default function App() {
               version={version}
               source={source}
               word={word}
-              onTrace={W}
+              onTrace={setWord}
               programs={entries
                 .filter((r) => r.kind === "program")
                 .map((r) => ({ name: r.key, source: r.value }))}
@@ -254,7 +254,9 @@ export default function App() {
               onSave={(s) => {
                 const name = prompt("Program name", "My program");
                 if (name)
-                  void save("program", name, s).catch((e) => E(String(e)));
+                  void save("program", name, s).catch((e) =>
+                    setError(String(e)),
+                  );
               }}
             />
           )}

@@ -13,11 +13,11 @@ export function ExamImport({
   open: (n: number, mode: string) => void;
 }) {
   const parsed = parseExam(text);
-  const [rows, R] = useState(parsed.rows),
-    [exam, X] = useState(parsed.exam),
-    [status, S] = useState(""),
-    [busy, B] = useState(false),
-    [aiBusy, AB] = useState(false);
+  const [rows, setRows] = useState(parsed.rows),
+    [exam, setExam] = useState(parsed.exam),
+    [status, setStatus] = useState(""),
+    [busy, setBusy] = useState(false),
+    [aiBusy, setAiBusy] = useState(false);
   const parents = rows.filter((r) => !r.sub);
   const valid = rows.every(
     (r) =>
@@ -39,7 +39,7 @@ export function ExamImport({
       ),
   );
   const update = (i: number, p: Partial<Row>) =>
-    R((old) => old.map((r, j) => (i === j ? { ...r, ...p } : r)));
+    setRows((old) => old.map((r, j) => (i === j ? { ...r, ...p } : r)));
   return (
     <div className="exam-import">
       <h2>Review extracted exam results</h2>
@@ -56,19 +56,19 @@ export function ExamImport({
       )}
       <label>
         Assessment
-        <input value={exam} onChange={(e) => X(e.target.value)} />
+        <input value={exam} onChange={(e) => setExam(e.target.value)} />
       </label>
       <button
         disabled={aiBusy || busy || !rows.length}
         onClick={async () => {
-          AB(true);
-          S("");
+          setAiBusy(true);
+          setStatus("");
           try {
             const d = await api("exam-ai", {
               rows: rows.map(({ title, lecture }) => ({ title, lecture })),
             });
             if (d.rows?.length) {
-              R((old) =>
+              setRows((old) =>
                 old.map((r) => ({
                   ...r,
                   lecture:
@@ -78,14 +78,14 @@ export function ExamImport({
                     )?.lecture || r.lecture,
                 })),
               );
-              S(
+              setStatus(
                 "AI lecture suggestions ready. Scores unchanged; verify mappings.",
               );
-            } else S("No additional lecture mappings suggested.");
+            } else setStatus("No additional lecture mappings suggested.");
           } catch (e) {
-            S(String(e));
+            setStatus(String(e));
           } finally {
-            AB(false);
+            setAiBusy(false);
           }
         }}
       >
@@ -181,8 +181,8 @@ export function ExamImport({
       <button
         disabled={aiBusy || busy || !valid || !selected.length || !exam.trim()}
         onClick={async () => {
-          B(true);
-          S("");
+          setBusy(true);
+          setStatus("");
           try {
             const by = new Map<number, { earned: number; total: number }>();
             for (const r of selected) {
@@ -198,11 +198,11 @@ export function ExamImport({
                 score: Math.round((100 * a.earned) / a.total),
                 ...a,
               });
-            S("Confirmed lecture results saved.");
+            setStatus("Confirmed lecture results saved.");
           } catch (e) {
-            S("Save failed: " + String(e));
+            setStatus("Save failed: " + String(e));
           } finally {
-            B(false);
+            setBusy(false);
           }
         }}
       >

@@ -286,24 +286,24 @@ export function AssignmentHub({
   save: Save;
   back: () => void;
 }) {
-  const [n, N] = useState(0),
-    [mode, M] = useState("Explore"),
-    [s, S] = useState(""),
-    [step, T] = useState(0),
-    [show, H] = useState(false),
-    [answer, A] = useState(""),
-    [msg, G] = useState("");
+  const [n, setAssignmentIndex] = useState(0),
+    [mode, setMode] = useState("Explore"),
+    [s, setInput] = useState(""),
+    [step, setStep] = useState(0),
+    [show, setShow] = useState(false),
+    [answer, setAnswer] = useState(""),
+    [msg, setMessage] = useState("");
   const done = (i: number) =>
     entries.find((e) => e.kind === "progress" && e.key === "mp-" + i)?.value
       ?.done;
   function open(i: number) {
-    N(i);
-    S(examples[i - 1][0]);
-    T(0);
-    M("Explore");
-    H(false);
-    A("");
-    G("");
+    setAssignmentIndex(i);
+    setInput(examples[i - 1][0]);
+    setStep(0);
+    setMode("Explore");
+    setShow(false);
+    setAnswer("");
+    setMessage("");
   }
   if (!n)
     return (
@@ -329,7 +329,7 @@ export function AssignmentHub({
     lines = trace(n, s);
   return (
     <section className="ah">
-      <button onClick={() => N(0)}>← All assignments</button>
+      <button onClick={() => setAssignmentIndex(0)}>← All assignments</button>
       <h1>
         MP {n} · {d[0]}
       </h1>
@@ -356,10 +356,10 @@ export function AssignmentHub({
             className={mode === t ? "active" : ""}
             key={t}
             onClick={() => {
-              M(t);
-              H(false);
-              A("");
-              G("");
+              setMode(t);
+              setShow(false);
+              setAnswer("");
+              setMessage("");
             }}
           >
             {t}
@@ -375,8 +375,8 @@ export function AssignmentHub({
               <input
                 value={s}
                 onChange={(e) => {
-                  S(e.target.value.slice(0, 100));
-                  T(0);
+                  setInput(e.target.value.slice(0, 100));
+                  setStep(0);
                 }}
               />
             </label>
@@ -386,11 +386,14 @@ export function AssignmentHub({
               ))}
               {!step && <p>Press Next step to begin.</p>}
             </div>
-            <button onClick={() => T(0)}>Reset</button>
-            <button disabled={!step} onClick={() => T(step - 1)}>
+            <button onClick={() => setStep(0)}>Reset</button>
+            <button disabled={!step} onClick={() => setStep(step - 1)}>
               Previous
             </button>
-            <button disabled={step >= lines.length} onClick={() => T(step + 1)}>
+            <button
+              disabled={step >= lines.length}
+              onClick={() => setStep(step + 1)}
+            >
               Next step
             </button>
             <p>
@@ -410,10 +413,10 @@ export function AssignmentHub({
             <textarea
               rows={4}
               value={answer}
-              onChange={(e) => A(e.target.value)}
+              onChange={(e) => setAnswer(e.target.value)}
               placeholder="Write your reasoning first"
             />
-            <button disabled={!answer.trim()} onClick={() => H(true)}>
+            <button disabled={!answer.trim()} onClick={() => setShow(true)}>
               Reveal explanation
             </button>
             {show && (
@@ -429,9 +432,9 @@ export function AssignmentHub({
                   onClick={async () => {
                     try {
                       await save("progress", "mp-" + n, { done: true });
-                      G("Review saved.");
+                      setMessage("Review saved.");
                     } catch (e) {
-                      G(String(e));
+                      setMessage(String(e));
                     }
                   }}
                 >

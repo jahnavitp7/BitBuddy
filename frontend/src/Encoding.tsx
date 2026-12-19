@@ -2,10 +2,10 @@ import { useState } from "react";
 import { disasm } from "./simulatorUtils";
 const sx = (v: number, b: number) => (v & (1 << (b - 1)) ? v - (1 << b) : v);
 export default function Encoding() {
-  const [word, W] = useState(0x1023),
-    [mode, M] = useState("Hex"),
-    [draft, D] = useState("1023"),
-    [err, E] = useState("");
+  const [word, setWord] = useState(0x1023),
+    [mode, setMode] = useState("Hex"),
+    [draft, setDraft] = useState("1023"),
+    [err, setError] = useState("");
   const bits = word.toString(2).padStart(16, "0"),
     op = word >>> 12;
   const fmt = (v: number, m: string) =>
@@ -19,16 +19,16 @@ export default function Encoding() {
             ? disasm(v, 0x3000)
             : String(v);
   function update(v: number) {
-    W(v);
-    D(fmt(v, mode));
-    E("");
+    setWord(v);
+    setDraft(fmt(v, mode));
+    setError("");
   }
   function change(s: string) {
-    D(s);
+    setDraft(s);
     try {
       let v: number;
       if (mode === "Assembly") {
-        E("Press Encode assembly to convert.");
+        setError("Press Encode assembly to convert.");
         return;
       }
       if (mode === "Hex") {
@@ -44,10 +44,10 @@ export default function Encoding() {
         if (mode === "Signed" ? v < -32768 || v > 32767 : v < 0 || v > 65535)
           throw Error();
       }
-      W(v & 65535);
-      E("");
+      setWord(v & 65535);
+      setError("");
     } catch {
-      E("Enter a valid 16-bit value.");
+      setError("Enter a valid 16-bit value.");
     }
   }
   function assemble() {
@@ -138,10 +138,10 @@ export default function Encoding() {
       } else if (mn in traps) v = 0xf000 | traps[mn];
       else throw Error("Unknown instruction");
       if (args.length !== count) throw Error("Wrong operand count");
-      W(v);
-      E("");
+      setWord(v);
+      setError("");
     } catch (e) {
-      E(String(e));
+      setError(String(e));
     }
   }
   const fields: [string, number, number, boolean?][] = [["Opcode", 15, 12]];
@@ -175,9 +175,9 @@ export default function Encoding() {
         <select
           value={mode}
           onChange={(e) => {
-            M(e.target.value);
-            D(fmt(word, e.target.value));
-            E("");
+            setMode(e.target.value);
+            setDraft(fmt(word, e.target.value));
+            setError("");
           }}
         >
           {["Hex", "Binary", "Signed", "Unsigned", "Assembly"].map((m) => (

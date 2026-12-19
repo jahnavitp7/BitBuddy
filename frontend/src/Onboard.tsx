@@ -39,11 +39,11 @@ export function ResetPassword({
   done: () => void;
   logout: () => Promise<void>;
 }) {
-  const [old, O] = useState(""),
-    [p, P] = useState(""),
-    [c, C] = useState(""),
-    [error, E] = useState(""),
-    [busy, B] = useState(false);
+  const [old, setCurrentPassword] = useState(""),
+    [p, setNewPassword] = useState(""),
+    [c, setConfirmPassword] = useState(""),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
   return (
     <main className="ob-shell">
       <header>BitBuddy</header>
@@ -51,14 +51,14 @@ export function ResetPassword({
         className="ob-content ob-reset"
         onSubmit={async (e) => {
           e.preventDefault();
-          B(true);
+          setBusy(true);
           try {
             await api("password", { current: old, password: p });
             done();
           } catch (e) {
-            E(String(e));
+            setError(String(e));
           } finally {
-            B(false);
+            setBusy(false);
           }
         }}
       >
@@ -72,7 +72,7 @@ export function ResetPassword({
             required
             type="password"
             value={old}
-            onChange={(e) => O(e.target.value)}
+            onChange={(e) => setCurrentPassword(e.target.value)}
           />
         </label>
         <label>
@@ -81,7 +81,7 @@ export function ResetPassword({
             required
             type="password"
             value={p}
-            onChange={(e) => P(e.target.value)}
+            onChange={(e) => setNewPassword(e.target.value)}
           />
         </label>
         <PasswordRules value={p} />
@@ -91,7 +91,7 @@ export function ResetPassword({
             required
             type="password"
             value={c}
-            onChange={(e) => C(e.target.value)}
+            onChange={(e) => setConfirmPassword(e.target.value)}
           />
         </label>
         <button
@@ -126,10 +126,10 @@ export function Onboard({
   logout: () => Promise<void>;
   initial?: any;
 }) {
-  const [step, S] = useState(0),
-    [topic, T] = useState(0),
-    [dark, D] = useState(localStorage.getItem("bb-dark") === "true"),
-    [p, P] = useState<any>({
+  const [step, setStep] = useState(0),
+    [topic, setTopic] = useState(0),
+    [dark, setDark] = useState(localStorage.getItem("bb-dark") === "true"),
+    [p, setProfile] = useState<any>({
       name: "",
       preferred: "",
       major: "",
@@ -149,9 +149,10 @@ export function Onboard({
       ...initial,
       comfort: initial?.groupComfort || {},
     }),
-    [error, E] = useState(""),
-    [busy, B] = useState(false);
-  const field = (k: string, v: any) => P((old: any) => ({ ...old, [k]: v }));
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  const field = (k: string, v: any) =>
+    setProfile((old: any) => ({ ...old, [k]: v }));
   const select = (k: string, label: string, opts: string[]) => (
     <label>
       {label}
@@ -206,13 +207,13 @@ export function Onboard({
       try {
         await logout();
       } catch (e) {
-        E(String(e));
+        setError(String(e));
       }
   };
   const nextTopic = (v: number) => {
     field("comfort", { ...p.comfort, [topic]: v });
-    if (topic < familiarityGroups.length - 1) T(topic + 1);
-    else S(4);
+    if (topic < familiarityGroups.length - 1) setTopic(topic + 1);
+    else setStep(4);
   };
   return (
     <main className={"ob-shell " + (dark ? "ob-dark" : "")}>
@@ -221,7 +222,7 @@ export function Onboard({
         <span>Student onboarding</span>
         <button
           onClick={() => {
-            D(!dark);
+            setDark(!dark);
             localStorage.setItem("bb-dark", String(!dark));
           }}
           aria-label="Toggle theme"
@@ -263,7 +264,7 @@ export function Onboard({
               key={s}
               disabled={i > step}
               className={i === step ? "active" : ""}
-              onClick={() => S(i)}
+              onClick={() => setStep(i)}
             >
               <b>{i < step ? "✓" : i + 1}</b>
               {s}
@@ -282,9 +283,9 @@ export function Onboard({
             key={step}
             onSubmit={async (e) => {
               e.preventDefault();
-              E("");
+              setError("");
               if (step === 2 && !p.languages.length) {
-                E("Select at least one language or None yet.");
+                setError("Select at least one language or None yet.");
                 return;
               }
               if (step === 4) {
@@ -294,10 +295,12 @@ export function Onboard({
                   !p.locations.length ||
                   Object.keys(p.comfort).length !== familiarityGroups.length
                 ) {
-                  E("Complete all sections and select your preferences.");
+                  setError(
+                    "Complete all sections and select your preferences.",
+                  );
                   return;
                 }
-                B(true);
+                setBusy(true);
                 try {
                   await save("profile", "main", {
                     ...p,
@@ -313,11 +316,11 @@ export function Onboard({
                   });
                   done();
                 } catch (e) {
-                  E(String(e));
+                  setError(String(e));
                 } finally {
-                  B(false);
+                  setBusy(false);
                 }
-              } else S(step + 1);
+              } else setStep(step + 1);
             }}
           >
             {step === 0 ? (
@@ -456,7 +459,7 @@ export function Onboard({
                     <button
                       type="button"
                       disabled={!topic}
-                      onClick={() => T(topic - 1)}
+                      onClick={() => setTopic(topic - 1)}
                     >
                       Previous concept
                     </button>
@@ -509,7 +512,7 @@ export function Onboard({
             <div className="ob-nav">
               <button
                 type="button"
-                onClick={() => (step ? S(step - 1) : void exit())}
+                onClick={() => (step ? setStep(step - 1) : void exit())}
               >
                 ← Back
               </button>

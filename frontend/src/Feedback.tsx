@@ -45,16 +45,16 @@ export function Feedback({
   save: Save;
   open: (n: number, mode: string) => void;
 }) {
-  const [tab, T] = useState("Overview"),
-    [budget, B] = useState(30),
-    [period, P] = useState(7),
-    [exam, X] = useState("Midterm 1"),
-    [topic, TO] = useState("1"),
-    [score, S] = useState(""),
-    [pdf, D] = useState(""),
-    [err, E] = useState(""),
-    [busy, U] = useState(false),
-    [manual, M] = useState(false);
+  const [tab, setTab] = useState("Overview"),
+    [budget, setBudget] = useState(30),
+    [period, setPeriod] = useState(7),
+    [exam, setExam] = useState("Midterm 1"),
+    [topic, setTopic] = useState("1"),
+    [score, setScore] = useState(""),
+    [pdf, setPdf] = useState(""),
+    [err, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [manual, setManual] = useState(false);
   const rec = (n: number) =>
     entries.find((e) => e.kind === "progress" && e.key === "lecture-" + n)
       ?.value || {};
@@ -152,7 +152,7 @@ export function Feedback({
           <button
             key={t}
             className={tab === t ? "active" : ""}
-            onClick={() => T(t)}
+            onClick={() => setTab(t)}
           >
             {t}
           </button>
@@ -202,7 +202,7 @@ export function Feedback({
                   <button
                     key={n}
                     className={period === n ? "active" : ""}
-                    onClick={() => P(n)}
+                    onClick={() => setPeriod(n)}
                   >
                     {n === 7 ? "Week" : "Month"}
                   </button>
@@ -287,7 +287,7 @@ export function Feedback({
                 <button
                   key={n}
                   className={budget === n ? "active" : ""}
-                  onClick={() => B(n)}
+                  onClick={() => setBudget(n)}
                 >
                   {n} min
                 </button>
@@ -303,7 +303,7 @@ export function Feedback({
                       "progress",
                       "plan-" + new Date().toISOString().slice(0, 10),
                       { ...done, [l.id]: e.target.checked },
-                    ).catch((e) => E(String(e)))
+                    ).catch((e) => setError(String(e)))
                   }
                 />
                 <div>
@@ -492,15 +492,15 @@ export function Feedback({
                   onChange={async (e) => {
                     const f = e.target.files?.[0];
                     if (!f) return;
-                    U(true);
-                    E("");
+                    setBusy(true);
+                    setError("");
                     try {
-                      D((await extract("pdf", f)).text);
-                      M(false);
+                      setPdf((await extract("pdf", f)).text);
+                      setManual(false);
                     } catch (e) {
-                      E(String(e));
+                      setError(String(e));
                     } finally {
-                      U(false);
+                      setBusy(false);
                     }
                   }}
                 />
@@ -510,12 +510,17 @@ export function Feedback({
                 <ExamImport key={pdf} text={pdf} save={save} open={open} />
               )}
             </div>
-            <button onClick={() => M(!manual)}>Enter results manually</button>
+            <button onClick={() => setManual(!manual)}>
+              Enter results manually
+            </button>
             {manual && (
               <div className="fb-form">
                 <label>
                   Assessment
-                  <select value={exam} onChange={(e) => X(e.target.value)}>
+                  <select
+                    value={exam}
+                    onChange={(e) => setExam(e.target.value)}
+                  >
                     {["Midterm 1", "Midterm 2", "Final Exam", "Other"].map(
                       (x) => (
                         <option key={x}>{x}</option>
@@ -525,7 +530,10 @@ export function Feedback({
                 </label>
                 <label>
                   Lecture
-                  <select value={topic} onChange={(e) => TO(e.target.value)}>
+                  <select
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                  >
                     {decks.map((d) => (
                       <option key={d.id} value={d.id}>
                         L{d.id} · {d.title}
@@ -540,7 +548,7 @@ export function Feedback({
                     min="0"
                     max="100"
                     value={score}
-                    onChange={(e) => S(e.target.value)}
+                    onChange={(e) => setScore(e.target.value)}
                   />
                 </label>
                 <button
@@ -557,10 +565,10 @@ export function Feedback({
                         lecture: Number(topic),
                         score: Number(score),
                       });
-                      S("");
-                      M(false);
+                      setScore("");
+                      setManual(false);
                     } catch (e) {
-                      E(String(e));
+                      setError(String(e));
                     }
                   }}
                 >
@@ -599,16 +607,16 @@ export function Feedback({
   );
 }
 export function Talk({ entries, save }: { entries: Entry[]; save: Save }) {
-  const [topic, T] = useState(topics[0][0]),
-    [message, M] = useState(""),
-    [busy, B] = useState(false),
-    [err, E] = useState("");
+  const [topic, setTopic] = useState(topics[0][0]),
+    [message, setMessage] = useState(""),
+    [busy, setBusy] = useState(false),
+    [err, setError] = useState("");
   return (
     <section className="bb-panel">
       <h1>BuddyTalk</h1>
       <label>
         Current topic
-        <select value={topic} onChange={(e) => T(e.target.value)}>
+        <select value={topic} onChange={(e) => setTopic(e.target.value)}>
           {topics.map((t) => (
             <option key={t[0]}>{t[0]}</option>
           ))}
@@ -629,21 +637,21 @@ export function Talk({ entries, save }: { entries: Entry[]; save: Save }) {
         rows={5}
         placeholder="Ask a question or paste a code snippet"
         value={message}
-        onChange={(e) => M(e.target.value)}
+        onChange={(e) => setMessage(e.target.value)}
       />
       <button
         className="primary"
         disabled={busy || !message.trim()}
         onClick={async () => {
-          B(true);
+          setBusy(true);
           try {
             const d = await api("chat", { topic, message });
             await save("chat", crypto.randomUUID(), { topic, message, ...d });
-            M("");
+            setMessage("");
           } catch (e) {
-            E(String(e));
+            setError(String(e));
           } finally {
-            B(false);
+            setBusy(false);
           }
         }}
       >

@@ -21,7 +21,7 @@ export function Learning({
   save: Save;
   launch: (s: string) => void;
 }) {
-  const [assign, SA] = useState(false);
+  const [assign, setAssignmentOpen] = useState(false);
   const [target] = useState(() => {
     try {
       const t = JSON.parse(
@@ -33,18 +33,18 @@ export function Learning({
       return null;
     }
   });
-  const [lec, L] = useState<number>(target?.n || 0),
-    [tab, T] = useState<string>(target?.mode || "Flashcards"),
-    [idx, I] = useState(0),
-    [flip, F] = useState(false),
-    [filter, V] = useState("All cards"),
-    [editing, E] = useState<string | null>(null),
-    [q, Q] = useState(""),
-    [a, A] = useState(""),
-    [answer, B] = useState(""),
-    [feedback, H] = useState(""),
-    [quiz, J] = useState(0),
-    [format, G] = useState("Multiple choice");
+  const [lec, setLecture] = useState<number>(target?.n || 0),
+    [tab, setTab] = useState<string>(target?.mode || "Flashcards"),
+    [idx, setIndex] = useState(0),
+    [flip, setFlip] = useState(false),
+    [filter, setFilter] = useState("All cards"),
+    [editing, setEditing] = useState<string | null>(null),
+    [q, setQuestion] = useState(""),
+    [a, setCardAnswer] = useState(""),
+    [answer, setAnswer] = useState(""),
+    [feedback, setFeedback] = useState(""),
+    [quiz, setQuiz] = useState(0),
+    [format, setFormat] = useState("Multiple choice");
   const record = (n: number) =>
     entries.find((x) => x.kind === "progress" && x.key === "lecture-" + n)
       ?.value || {};
@@ -69,14 +69,14 @@ export function Learning({
     );
   };
   function open(n: number) {
-    L(n);
-    I(0);
-    F(false);
-    V("All cards");
-    T("Flashcards");
-    J(0);
-    H("");
-    E(null);
+    setLecture(n);
+    setIndex(0);
+    setFlip(false);
+    setFilter("All cards");
+    setTab("Flashcards");
+    setQuiz(0);
+    setFeedback("");
+    setEditing(null);
   }
   async function update(p: any) {
     try {
@@ -89,18 +89,22 @@ export function Learning({
           quiz: next.quiz || {},
         });
     } catch (e) {
-      H(String(e));
+      setFeedback(String(e));
     }
   }
   if (assign)
     return (
-      <AssignmentHub entries={entries} save={save} back={() => SA(false)} />
+      <AssignmentHub
+        entries={entries}
+        save={save}
+        back={() => setAssignmentOpen(false)}
+      />
     );
   if (!lec)
     return (
       <section className="lh">
         <h1>Learning Hub</h1>
-        <button className="lh-primary" onClick={() => SA(true)}>
+        <button className="lh-primary" onClick={() => setAssignmentOpen(true)}>
           Assignment Help Hub · 12 MPs →
         </button>
         <div className="lh-stats">
@@ -145,7 +149,7 @@ export function Learning({
                 [...decks].sort((a, b) => priority(b.id) - priority(a.id))[0]
                   .id,
               );
-              V("Adaptive review");
+              setFilter("Adaptive review");
             }}
           >
             Start review
@@ -204,12 +208,12 @@ export function Learning({
       .map((x) => x.a),
   ].sort();
   function move(n: number) {
-    I((idx + n + cards.length) % Math.max(cards.length, 1));
-    F(false);
+    setIndex((idx + n + cards.length) % Math.max(cards.length, 1));
+    setFlip(false);
   }
   return (
     <section className="lh">
-      <button onClick={() => L(0)}>← All lectures</button>
+      <button onClick={() => setLecture(0)}>← All lectures</button>
       <h1>
         Lecture {lec} · {d.title}
       </h1>
@@ -219,8 +223,8 @@ export function Learning({
             className={tab === t ? "lh-primary" : ""}
             key={t}
             onClick={() => {
-              T(t);
-              H("");
+              setTab(t);
+              setFeedback("");
             }}
           >
             {t}
@@ -242,9 +246,9 @@ export function Learning({
               </div>
               <button
                 onClick={() => {
-                  E("new");
-                  Q("");
-                  A("");
+                  setEditing("new");
+                  setQuestion("");
+                  setCardAnswer("");
                 }}
               >
                 + Add card
@@ -254,9 +258,9 @@ export function Learning({
             <select
               value={filter}
               onChange={(e) => {
-                V(e.target.value);
-                I(0);
-                F(false);
+                setFilter(e.target.value);
+                setIndex(0);
+                setFlip(false);
               }}
             >
               {[
@@ -273,13 +277,19 @@ export function Learning({
               <div className="lh-form">
                 <label>
                   Question
-                  <textarea value={q} onChange={(e) => Q(e.target.value)} />
+                  <textarea
+                    value={q}
+                    onChange={(e) => setQuestion(e.target.value)}
+                  />
                 </label>
                 <label>
                   Answer
-                  <textarea value={a} onChange={(e) => A(e.target.value)} />
+                  <textarea
+                    value={a}
+                    onChange={(e) => setCardAnswer(e.target.value)}
+                  />
                 </label>
-                <button onClick={() => E(null)}>Cancel</button>
+                <button onClick={() => setEditing(null)}>Cancel</button>
                 <button
                   disabled={!q.trim() || !a.trim()}
                   onClick={async () => {
@@ -293,7 +303,7 @@ export function Learning({
                         },
                       ],
                     });
-                    E(null);
+                    setEditing(null);
                   }}
                 >
                   Save card
@@ -302,7 +312,7 @@ export function Learning({
             )}
             {c ? (
               <>
-                <button className="lh-card" onClick={() => F(!flip)}>
+                <button className="lh-card" onClick={() => setFlip(!flip)}>
                   <small>
                     {c.own ? "PERSONAL" : "LECTURE"} ·{" "}
                     {flip ? "ANSWER" : "QUESTION"} · {(idx % cards.length) + 1}/
@@ -330,8 +340,8 @@ export function Learning({
                   <button onClick={() => move(-1)}>← Previous</button>
                   <button
                     onClick={() => {
-                      I(Math.floor(Math.random() * cards.length));
-                      F(false);
+                      setIndex(Math.floor(Math.random() * cards.length));
+                      setFlip(false);
                     }}
                   >
                     Shuffle
@@ -342,9 +352,9 @@ export function Learning({
                   <>
                     <button
                       onClick={() => {
-                        E(c.id);
-                        Q(c.q);
-                        A(c.a);
+                        setEditing(c.id);
+                        setQuestion(c.q);
+                        setCardAnswer(c.a);
                       }}
                     >
                       Edit
@@ -354,8 +364,8 @@ export function Learning({
                         await update({
                           personal: mine.filter((x) => x.id !== c.id),
                         });
-                        I(0);
-                        F(false);
+                        setIndex(0);
+                        setFlip(false);
                       }}
                     >
                       Delete
@@ -373,9 +383,9 @@ export function Learning({
             <select
               value={format}
               onChange={(e) => {
-                G(e.target.value);
-                B("");
-                H("");
+                setFormat(e.target.value);
+                setAnswer("");
+                setFeedback("");
               }}
             >
               <option>Multiple choice</option>
@@ -394,19 +404,24 @@ export function Learning({
                   <input
                     type="radio"
                     checked={answer === x}
-                    onChange={() => B(x)}
+                    onChange={() => setAnswer(x)}
                   />
                   {x}
                 </label>
               ))
             ) : (
-              <textarea value={answer} onChange={(e) => B(e.target.value)} />
+              <textarea
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+              />
             )}
             <button
               disabled={!answer.trim()}
               onClick={async () => {
                 const ok = answer.trim().toLowerCase() === qc.a.toLowerCase();
-                H((ok ? "Correct. " : "Compare your answer: ") + qc.a);
+                setFeedback(
+                  (ok ? "Correct. " : "Compare your answer: ") + qc.a,
+                );
                 await update({
                   quiz: { ...(record(lec).quiz || {}), [quiz]: ok },
                 });
@@ -416,9 +431,9 @@ export function Learning({
             </button>
             <button
               onClick={() => {
-                J((quiz + 1) % d.cards.length);
-                B("");
-                H("");
+                setQuiz((quiz + 1) % d.cards.length);
+                setAnswer("");
+                setFeedback("");
               }}
             >
               Next question

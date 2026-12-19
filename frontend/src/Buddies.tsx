@@ -71,7 +71,7 @@ function ranges(slots: string[]) {
 }
 export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
   const profile = entries.find((r) => r.kind === "profile")?.value || {};
-  const [p, P] = useState<any>(() => ({
+  const [p, setPreferences] = useState<any>(() => ({
     slots: [],
     places: profile.locations || [],
     comfort: profile.comfort || {},
@@ -79,16 +79,17 @@ export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
     hours: profile.hours || 5,
     ...entries.find((r) => r.kind === "buddy")?.value,
   }));
-  const [step, S] = useState(0),
-    [peers, Q] = useState<any[]>([]),
-    [err, E] = useState(""),
-    [busy, B] = useState(false),
-    [decisions, F] = useState<Record<string, string>>({});
-  const [tab, T] = useState("discover");
+  const [step, setStep] = useState(0),
+    [peers, setPeers] = useState<any[]>([]),
+    [err, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [decisions, setDecisions] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState("discover");
   const drag = useRef<boolean | null>(null);
-  const update = (k: string, v: any) => P((x: any) => ({ ...x, [k]: v }));
+  const update = (k: string, v: any) =>
+    setPreferences((x: any) => ({ ...x, [k]: v }));
   const cell = (k: string, v: boolean) =>
-    P((x: any) => ({
+    setPreferences((x: any) => ({
       ...x,
       slots: v
         ? [...new Set([...x.slots, k])]
@@ -106,16 +107,16 @@ export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
     };
   }, []);
   async function load() {
-    B(true);
-    E("");
+    setBusy(true);
+    setError("");
     try {
       await save("buddy", "preferences", p);
-      Q(await api("peers"));
-      S(3);
+      setPeers(await api("peers"));
+      setStep(3);
     } catch (e) {
-      E(String(e));
+      setError(String(e));
     } finally {
-      B(false);
+      setBusy(false);
     }
   }
   const ranked = peers
@@ -144,18 +145,18 @@ export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
   );
   async function swipe(v: string) {
     if (!candidate) return;
-    B(true);
-    E("");
+    setBusy(true);
+    setError("");
     try {
       if (!candidate.demo) {
         await save("swipe", String(candidate.id), v);
-        Q(await api("peers"));
+        setPeers(await api("peers"));
       }
-      F((old) => ({ ...old, [candidate.id]: v }));
+      setDecisions((old) => ({ ...old, [candidate.id]: v }));
     } catch (e) {
-      E(String(e));
+      setError(String(e));
     } finally {
-      B(false);
+      setBusy(false);
     }
   }
   const matches = ranked.filter((x) => x.mutual || x.contact);
@@ -177,7 +178,7 @@ export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
             key={s}
             disabled={i > step}
             className={i === step ? "chosen" : ""}
-            onClick={() => S(i)}
+            onClick={() => setStep(i)}
           >
             {i + 1}. {s}
           </button>
@@ -330,7 +331,7 @@ export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
               <button
                 key={t}
                 className={tab === t ? "chosen" : ""}
-                onClick={() => T(t)}
+                onClick={() => setTab(t)}
               >
                 {
                   [
@@ -518,7 +519,7 @@ export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
       {err && <p role="alert">{err}</p>}
       <div className="bw-footer">
         {step > 0 && (
-          <button onClick={() => S(step === 3 ? 0 : step - 1)}>
+          <button onClick={() => setStep(step === 3 ? 0 : step - 1)}>
             {step === 3 ? "Edit preferences" : "Back"}
           </button>
         )}
@@ -527,7 +528,7 @@ export function Buddies({ entries, save }: { entries: Entry[]; save: Save }) {
           <button
             className="primary"
             disabled={busy}
-            onClick={() => (step === 2 ? void load() : S(step + 1))}
+            onClick={() => (step === 2 ? void load() : setStep(step + 1))}
           >
             {step === 2 ? "Save preferences & discover" : "Continue"}
           </button>

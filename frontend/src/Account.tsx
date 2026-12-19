@@ -4,21 +4,21 @@ import { PasswordRules, passwordChecks } from "./Onboard";
 export { Onboard } from "./Onboard";
 import "./account.css";
 export function Account({ done }: { done: () => void }) {
-  const [step, S] = useState<
+  const [step, setStep] = useState<
     "login" | "choose" | "camera" | "verify" | "register"
   >("login");
-  const [netid, N] = useState(""),
-    [uin, U] = useState(""),
-    [password, P] = useState(""),
-    [error, E] = useState(""),
-    [busy, B] = useState(false),
-    [ready, R] = useState(false);
-  const [dark, D] = useState(localStorage.getItem("bb-dark") === "true"),
-    [admin, A] = useState(false),
-    [show, H] = useState(false),
-    [animate, J] = useState(true),
-    [remember, M] = useState(false),
-    [confirm, C] = useState("");
+  const [netid, setNetid] = useState(""),
+    [uin, setUin] = useState(""),
+    [password, setPassword] = useState(""),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [ready, setReady] = useState(false);
+  const [dark, setDark] = useState(localStorage.getItem("bb-dark") === "true"),
+    [admin, setAdmin] = useState(false),
+    [show, setShow] = useState(false),
+    [animate, setAnimate] = useState(true),
+    [remember, setRemember] = useState(false),
+    [confirm, setConfirm] = useState("");
   const video = useRef<HTMLVideoElement>(null),
     stream = useRef<MediaStream | null>(null);
   const stop = () => {
@@ -37,26 +37,26 @@ export function Account({ done }: { done: () => void }) {
   }, [step]);
   function go(next: typeof step) {
     stop();
-    E("");
-    R(false);
-    P("");
-    S(next);
+    setError("");
+    setReady(false);
+    setPassword("");
+    setStep(next);
   }
   async function camera() {
-    E("");
-    B(true);
+    setError("");
+    setBusy(true);
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" } },
         audio: false,
       });
-      S("camera");
+      setStep("camera");
     } catch {
-      E(
+      setError(
         "Camera unavailable or permission denied. You can enter your information manually.",
       );
     } finally {
-      B(false);
+      setBusy(false);
     }
   }
   useEffect(() => {
@@ -67,8 +67,8 @@ export function Account({ done }: { done: () => void }) {
   async function capture() {
     const v = video.current;
     if (!v || !v.videoWidth) return;
-    B(true);
-    E("");
+    setBusy(true);
+    setError("");
     const c = document.createElement("canvas");
     c.width = v.videoWidth;
     c.height = v.videoHeight;
@@ -80,30 +80,30 @@ export function Account({ done }: { done: () => void }) {
       if (!b) throw Error("Could not capture image");
       const d = await extract("card", b);
       if (!d.uin) {
-        E("No UIN detected. Try again or enter manually.");
+        setError("No UIN detected. Try again or enter manually.");
         return;
       }
-      U(d.uin);
+      setUin(d.uin);
       go("verify");
-      E(
+      setError(
         d.uin
           ? "UIN extracted. Please confirm it before continuing."
           : "No UIN detected. Please enter it manually.",
       );
     } catch (e) {
-      E(String(e));
+      setError(String(e));
     } finally {
-      B(false);
+      setBusy(false);
     }
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    B(true);
-    E("");
+    setBusy(true);
+    setError("");
     try {
       if (step === "verify") {
         await api("verify", { netid, uin });
-        S("register");
+        setStep("register");
         return;
       }
       if (step === "register" && !passwordChecks(password).every(Boolean))
@@ -119,9 +119,9 @@ export function Account({ done }: { done: () => void }) {
       });
       done();
     } catch (e) {
-      E(String(e));
+      setError(String(e));
     } finally {
-      B(false);
+      setBusy(false);
     }
   }
   return (
@@ -132,7 +132,7 @@ export function Account({ done }: { done: () => void }) {
           <button
             disabled={busy}
             onClick={() => {
-              A(!admin);
+              setAdmin(!admin);
               go("login");
             }}
           >
@@ -140,7 +140,7 @@ export function Account({ done }: { done: () => void }) {
           </button>
           <button
             onClick={() => {
-              D(!dark);
+              setDark(!dark);
               localStorage.setItem("bb-dark", String(!dark));
             }}
             aria-label="Toggle dark mode"
@@ -153,7 +153,7 @@ export function Account({ done }: { done: () => void }) {
         <section className="bb-auth-identity">
           <button
             className={"bug " + (animate ? "moving" : "")}
-            onClick={() => J(!animate)}
+            onClick={() => setAnimate(!animate)}
             title="Preview wing animation"
           >
             <svg viewBox="0 0 120 120" aria-label="Circuit ladybug">
@@ -257,7 +257,7 @@ export function Account({ done }: { done: () => void }) {
                 autoPlay
                 muted
                 playsInline
-                onLoadedMetadata={() => R(true)}
+                onLoadedMetadata={() => setReady(true)}
               />
               <div className="bb-auth-actions">
                 <button
@@ -283,7 +283,7 @@ export function Account({ done }: { done: () => void }) {
                   id="bb-netid"
                   required
                   value={netid}
-                  onChange={(e) => N(e.target.value)}
+                  onChange={(e) => setNetid(e.target.value)}
                   autoComplete="username"
                   placeholder="Enter NetID"
                 />
@@ -295,7 +295,7 @@ export function Account({ done }: { done: () => void }) {
                     id="bb-uin"
                     required
                     value={uin}
-                    onChange={(e) => U(e.target.value)}
+                    onChange={(e) => setUin(e.target.value)}
                     pattern="[0-9]{9}"
                     inputMode="numeric"
                     placeholder="9-digit UIN"
@@ -313,7 +313,7 @@ export function Account({ done }: { done: () => void }) {
                         type={show ? "text" : "password"}
                         minLength={step === "register" ? 12 : undefined}
                         value={password}
-                        onChange={(e) => P(e.target.value)}
+                        onChange={(e) => setPassword(e.target.value)}
                         autoComplete={
                           step === "register"
                             ? "new-password"
@@ -324,7 +324,7 @@ export function Account({ done }: { done: () => void }) {
                       <button
                         className="forest-eye"
                         type="button"
-                        onClick={() => H(!show)}
+                        onClick={() => setShow(!show)}
                         aria-label={show ? "Hide password" : "Show password"}
                         aria-pressed={show}
                       >
@@ -354,7 +354,7 @@ export function Account({ done }: { done: () => void }) {
                         required
                         type={show ? "text" : "password"}
                         value={confirm}
-                        onChange={(e) => C(e.target.value)}
+                        onChange={(e) => setConfirm(e.target.value)}
                         autoComplete="new-password"
                       />
                     </label>
@@ -366,7 +366,7 @@ export function Account({ done }: { done: () => void }) {
                           id="remember"
                           type="checkbox"
                           checked={remember}
-                          onChange={(e) => M(e.target.checked)}
+                          onChange={(e) => setRemember(e.target.checked)}
                         />
                         <span>Remember me</span>
                       </label>
@@ -374,7 +374,9 @@ export function Account({ done }: { done: () => void }) {
                         className="forest-forgot"
                         type="button"
                         onClick={() =>
-                          E("Contact your administrator for password recovery.")
+                          setError(
+                            "Contact your administrator for password recovery.",
+                          )
                         }
                       >
                         Forgot password?

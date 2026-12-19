@@ -134,10 +134,10 @@ function Extra({ query = "" }: { query?: string }) {
   );
 }
 function FSM({ word }: { word: number }) {
-  const [zoom, Z] = useState(100),
-    [sel, S] = useState(18),
-    [highlight, H] = useState(true),
-    [open, O] = useState(false);
+  const [zoom, setZoom] = useState(100),
+    [sel, setSelectedState] = useState(18),
+    [highlight, setHighlight] = useState(true),
+    [open, setOpen] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<{
     x: number;
@@ -167,15 +167,16 @@ function FSM({ word }: { word: number }) {
           <input
             type="checkbox"
             checked={highlight}
-            onChange={(e) => H(e.target.checked)}
+            onChange={(e) => setHighlight(e.target.checked)}
           />{" "}
           Highlight last instruction path
         </label>
-        <button onClick={() => Z(Math.max(50, zoom - 25))}>−</button>
-        {zoom}%<button onClick={() => Z(Math.min(250, zoom + 25))}>+</button>
+        <button onClick={() => setZoom(Math.max(50, zoom - 25))}>−</button>
+        {zoom}%
+        <button onClick={() => setZoom(Math.min(250, zoom + 25))}>+</button>
         <button
           onClick={() => {
-            Z(100);
+            setZoom(100);
             viewport.current?.scrollTo(0, 0);
           }}
         >
@@ -281,14 +282,14 @@ function FSM({ word }: { word: number }) {
               tabIndex={0}
               aria-label={`State ${n[0]} ${n[3]}`}
               onClick={() => {
-                S(n[0]);
-                O(true);
+                setSelectedState(n[0]);
+                setOpen(true);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  S(n[0]);
-                  O(true);
+                  setSelectedState(n[0]);
+                  setOpen(true);
                 }
               }}
               className={
@@ -325,7 +326,7 @@ function FSM({ word }: { word: number }) {
       </div>
       {open && (
         <aside className="lc-detail">
-          <button onClick={() => O(false)} aria-label="Close details">
+          <button onClick={() => setOpen(false)} aria-label="Close details">
             ×
           </button>
           <h2>State {sel}</h2>
@@ -372,9 +373,9 @@ export function LC3Help({
   onLoad: (s: string) => void;
   onSave: (s: string) => void;
 }) {
-  const [tab, T] = useState("Simulator"),
-    [ref, R] = useState("Instructions"),
-    [query, Q] = useState("");
+  const [tab, setTab] = useState("Simulator"),
+    [ref, setReference] = useState("Instructions"),
+    [query, setQuery] = useState("");
   return (
     <div className="lc-help">
       <h1>LC-3 Help</h1>
@@ -383,7 +384,7 @@ export function LC3Help({
           <button
             key={t}
             className={tab === t ? "active" : ""}
-            onClick={() => T(t)}
+            onClick={() => setTab(t)}
           >
             {t}
           </button>
@@ -420,7 +421,7 @@ export function LC3Help({
               <button
                 key={t}
                 className={ref === t ? "active" : ""}
-                onClick={() => R(t)}
+                onClick={() => setReference(t)}
               >
                 {t}
               </button>
@@ -431,7 +432,7 @@ export function LC3Help({
               <input
                 placeholder="Search instructions"
                 value={query}
-                onChange={(e) => Q(e.target.value)}
+                onChange={(e) => setQuery(e.target.value)}
               />
               <InstructionReference query={query} />
               <h3>Assembler directives</h3>
