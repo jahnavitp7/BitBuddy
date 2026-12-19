@@ -121,38 +121,6 @@ From the frontend directory:
 
     npm run build
 
-## Privacy and Limitations
-
-BitBuddy is an independent-study prototype, not an official
-University of Illinois service.
-
-Enrollment verification uses a local roster rather than university
-authentication. The i-Card scanning feature extracts card information
-but does not verify the identity of the cardholder.
-
-The application uses a weighted matching algorithm that does not
-require students to disclose their grades.
-
-Private databases, enrollment information, and original course PDFs
-are excluded from the public repository. Lecture PDFs must be supplied
-separately with appropriate permission.
-
-The LC-3 simulator is intended for educational instruction rather
-than cycle-accurate hardware simulation.
-
-AI-generated responses and exam topic recommendations may contain
-errors and should be reviewed by students.
-
-## Future Work
-
-- University authentication and enrollment integration
-- Expanded instructor dashboard
-- Canvas integration
-- Additional interactive lab and MP exercises
-- Improved exam analysis and AI response accuracy
-- Deployment and scalability improvements
-- Student usability testing
-
 ## Author
 
 Jahnavi Thejo Prakash
